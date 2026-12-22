@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="水质传感器数据异常检测与质量评价系统设计 —— 北京交通大学本科毕业设计项目主页。基于 GECCO 2018 等公开水质监测数据，用滑动中位数+MAD、双尺度中位数差/CUSUM 与 Isolation Forest 检测疑似异常，并给出 A/B/C/D 数据质量等级。">
+  <meta name="keywords" content="水质传感器, 异常检测, 稳健统计, MAD, CUSUM, Isolation Forest, 数据质量, 毕业设计">
+  <meta property="og:title" content="水质传感器数据异常检测与质量评价系统设计">
+  <meta property="og:description" content="稳健统计 + 机器学习对照的水质传感器异常检测与质量分级项目主页">
+  <meta property="og:type" content="website">
+  <title>水质传感器数据异常检测与质量评价系统设计 | 赵健淇 · 北京交通大学</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<nav class="navbar" aria-label="页面导航">
+  <div class="nav-inner">
+    <a class="nav-icon" href="https://github.com/jianqi-zhao246" title="个人主页" aria-label="个人主页">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3 2 12h3v9h6v-6h2v6h6v-9h3z"/></svg>
+    </a>
+    <a class="nav-link" href="#abstract">摘要</a>
+    <a class="nav-link" href="#method">方法</a>
+    <a class="nav-link" href="#data">数据</a>
+    <a class="nav-link" href="#results">结果</a>
+    <a class="nav-link" href="#progress">进展</a>
+    <a class="nav-link" href="#references">参考文献</a>
+    <a class="nav-link nav-cta" href="https://github.com/jianqi-zhao246" target="_blank" rel="noopener">我的主页 ↗</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <p class="eyebrow">本科毕业设计（论文） · 北京交通大学</p>
+    <h1 class="publication-title">水质传感器数据异常检测<br>与质量评价系统设计</h1>
+    <p class="publication-subtitle">Anomaly Detection and Quality Evaluation for Water-Quality Sensor Time Series</p>
+
+    <div class="authors">
+      <span class="author"><a href="https://github.com/jianqi-zhao246" target="_blank" rel="noopener">赵健淇</a></span>
+    </div>
+    <div class="affiliation">北京交通大学 · 电子信息工程学院 · 通信工程　｜　指导教师：赵永祥</div>
+
+    <div class="publication-links">
+      <a class="btn btn-dark" href="https://github.com/jianqi-zhao246" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        个人主页
+      </a>
+      <a class="btn btn-dark" href="./taskbook.docx">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M6 2h9l5 5v15H6zm8 1.5V8h4.5zM8 12h8v1.6H8zm0 3.4h8V17H8z"/></svg>
+        任务书
+      </a>
+      <a class="btn btn-dark" href="./implementation.docx">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M6 2h9l5 5v15H6zm8 1.5V8h4.5zM8 12h8v1.6H8zm0 3.4h8V17H8z"/></svg>
+        实现说明
+      </a>
+      <a class="btn btn-light" href="https://doi.org/10.5281/zenodo.3884398" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2c-1.9 0-3.3 1.5-3.3 3.5 0 1.6.8 2.9 1.6 3.8C8 10.4 5.5 12.3 5.5 15.3 5.5 19 8.4 22 12 22s6.5-3 6.5-6.7c0-3-2.5-4.9-4.8-6 .8-.9 1.6-2.2 1.6-3.8C15.3 3.5 13.9 2 12 2zm0 2c.8 0 1.3.7 1.3 1.5S12.8 7 12 7s-1.3-.7-1.3-1.5S11.2 4 12 4z"/></svg>
+        数据集
+      </a>
+    </div>
+  </div>
+</header>
+
+<section class="teaser">
+  <div class="container">
+    <img class="teaser-img" src="./teaser.svg" alt="流程示意图：传感器时序经滑动中位数+MAD、双尺度中位数差/CUSUM 与 Isolation Forest 三种检测器，得到统一事件表，再按缺失率、异常密度与连续异常时长做 A/B/C/D 分级">
+    <p class="caption"><strong>任务示意图（非实验结果）。</strong>从 1 分钟传感器时序出发，三种检测器输出统一事件表（时间戳、类型、评分、判据），再按缺失率、异常密度与连续异常时长给出 A/B/C/D 数据质量等级。</p>
+  </div>
+</section>
+
+<main>
+
+<section class="section" id="abstract">
+  <div class="container narrow">
+    <h2 class="title">摘要</h2>
+    <div class="content abstract-text">
+      <p>水质传感器（温度、电导率、pH、氧化还原电位、浊度、流量等）的分钟级连续监测是水厂运行和水质预警的数据基础，但单点突刺、缓慢漂移、阶跃变化与数据缺失会持续污染数据。固定阈值在基线变化、量化噪声和少量极端值下容易误报或漏报，且难以回答“这段数据还能不能用”。</p>
+      <p>本课题以 <strong>GECCO 2018</strong> 公开水质监测数据为主数据集（1 分钟采样、9 个传感器通道、139,566 条记录），并整理 GECCO 2017、UCI Water Treatment Plant 与 Chicago Beach Water Quality 作为跨时段、跨测点对照。方法上以<strong>稳健统计</strong>为主线：滑动中位数 + MAD 检测突刺，双尺度中位数差与 CUSUM 检测趋势/漂移，并以滑窗特征 + <strong>Isolation Forest</strong> 作为机器学习对照。三类方法统一输出时间戳、疑似异常类型、评分与判据，再按缺失率、异常密度与连续异常时长给出 <strong>A/B/C/D</strong> 数据质量等级，最终落到一个可本地运行的 Streamlit 原型。</p>
+      <p>当前已完成环境与工程骨架、公开数据下载与字段核查、三种检测器与统一事件表、E1/E2 受控实验和原型页面；E3/E4 与真实数据参数标定在后续完成。数据集自带的 <code>EVENT</code> 标签反映水质事件，不等同于传感器故障真值，因此本页结果只描述与事件标签、注入真值的对应关系。</p>
+    </div>
+
+    <div class="rq-grid">
+      <div class="rq-card">
+        <span class="rq-no">RQ1</span>
+        <h3>异常长什么样？</h3>
+        <p>1 分钟数据里的单点突刺、缓慢漂移与阶跃，如何在时间轴、幅度与持续时长上区分？</p>
+      </div>
+      <div class="rq-card">
+        <span class="rq-no">RQ2</span>
+        <h3>稳健统计够不够？</h3>
+        <p>中位数/MAD 的抗极端值能力如何？双尺度差与 CUSUM 的互补边界在哪？量化导致的 MAD=0 怎么办？</p>
+      </div>
+      <div class="rq-card">
+        <span class="rq-no">RQ3</span>
+        <h3>机器学习补什么？</h3>
+        <p>Isolation Forest 能从窗口形态上补哪些统计判据看不到的异常？统一输出如何服务于人工复核与分级？</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft" id="method">
+  <div class="container">
+    <h2 class="title">研究内容与技术路线</h2>
+    <p class="section-lead">从数据审计出发，经三种检测器、统一事件表，再到 A/B/C/D 数据质量分级与可运行的原型。</p>
+
+    <ol class="pipeline">
+      <li class="step">
+        <span class="step-no">01</span>
+        <h3>数据审计</h3>
+        <p>排序去重（夏令时回拨带来 60 个重复时间戳）、缺失保留为 NaN、重采样到 1 分钟网格，核对字段、单位与时间范围；按时间先后切分训练 / 调参 / 测试，固定随机种子与数据版本。</p>
+        <div class="tags"><span class="tag">时间戳去重</span><span class="tag">缺失统计</span><span class="tag">时间切分</span><span class="tag">数据字典</span></div>
+      </li>
+      <li class="step">
+        <span class="step-no">02</span>
+        <h3>稳健统计检测</h3>
+        <p>滑动中位数 + MAD：score = |x − median| / (1.4826 × MAD)，W=31、k=4，局部 MAD=0 时用全局稳健 σ 兜底；双尺度中位数差 W1=5、W2=61、τ=3.5、连续 3 点；CUSUM 取 k=0.5、h=6、参考窗 1 天。</p>
+        <div class="tags"><span class="tag">中位数</span><span class="tag">MAD</span><span class="tag">双尺度差</span><span class="tag">CUSUM</span></div>
+      </li>
+      <li class="step">
+        <span class="step-no">03</span>
+        <h3>机器学习对照</h3>
+        <p>用 60 点滑窗提取均值、标准差、斜率、MAD、一阶差分绝对均值、极差 6 个特征，拟合 Isolation Forest（200 棵树、max_samples=256、contamination=0.02、随机种子 42），输出窗口异常分数。</p>
+        <div class="tags"><span class="tag">滑窗特征</span><span class="tag">Isolation Forest</span><span class="tag">无监督</span></div>
+      </li>
+      <li class="step">
+        <span class="step-no">04</span>
+        <h3>统一输出与分级</h3>
+        <p>事件表字段包括 timestamp、end_timestamp、type、method、score、criterion、n_points、direction；按缺失率、异常密度、最长连续异常时长判 A/B/C/D；Streamlit 原型支持上传、检测、分级与导出。</p>
+        <div class="tags"><span class="tag">统一事件表</span><span class="tag">A/B/C/D</span><span class="tag">Streamlit</span></div>
+      </li>
+    </ol>
+
+    <h3 class="subtitle is-4">对比方法</h3>
+    <div class="table-wrap">
+      <table class="model-table">
+        <thead>
+          <tr><th>方法</th><th>角色</th><th>为什么选它</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>滑动中位数 + MAD</strong></td><td>突刺主力</td>
+            <td>中位数与 MAD 的崩溃点都是 50%，少量极端值不会把基线拉偏；每个点给出与尺度可比的稳健 z 分数，判据直观、易复现。</td>
+          </tr>
+          <tr>
+            <td><strong>双尺度中位数差</strong></td><td>趋势/漂移主力</td>
+            <td>短窗与长窗中位数之差直接反映“基线在动”，对阶跃和缓慢漂移都敏感；尺度取差值自身的稳健标准差，避免被噪声水平放大阈值。</td>
+          </tr>
+          <tr>
+            <td><strong>CUSUM</strong></td><td>趋势/漂移对照</td>
+            <td>累积小偏移，理论上对小幅持续偏移更灵敏；在 1 分钟量化、非平稳数据上会长期停在报警状态，需在 E3 中做聚合与参数标定，定位为对照。</td>
+          </tr>
+          <tr>
+            <td><strong>Isolation Forest</strong></td><td>机器学习对照</td>
+            <td>窗口形态特征 + 无监督，能组合多个统计量；不必假设分布，但分数不易解释、对单点突刺不敏感，因此只作对照。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <h4>评价口径与边界</h4>
+      <p>点级评价采用 <strong>±2 个采样点</strong>的容差；受控实验还报告<strong>首次报警延迟</strong>与<strong>基线误报</strong>（每千点）。数据集自带的 <code>EVENT</code> 是专家标注的<strong>水质事件</strong>，不等于传感器故障真值；传感器故障的真值由本课题的注入协议构造。因此本页所有涉及 <code>EVENT</code> 的数字只描述覆盖关系，不称为“准确率”。分级没有独立真值，后续只报告规则一致性、单调性与解释文本的正确性。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="data">
+  <div class="container">
+    <h2 class="title">数据集</h2>
+    <p class="section-lead">主数据来自德国饮用水供应商的分钟级监测，用于 GECCO 2018 “在线水质异常检测”竞赛；另有 3 个公开数据集作为跨时段、跨测点对照。</p>
+    <div class="data-grid">
+      <div class="stat"><span class="stat-num">139,566</span><span class="stat-label">条记录（主数据）</span></div>
+      <div class="stat"><span class="stat-num">1 min</span><span class="stat-label">采样间隔</span></div>
+      <div class="stat"><span class="stat-num">9</span><span class="stat-label">个传感器通道</span></div>
+      <div class="stat"><span class="stat-num">4</span><span class="stat-label">个公开数据集</span></div>
+    </div>
+    <div class="table-wrap">
+      <table class="model-table">
+        <thead><tr><th>字段</th><th>含义</th><th>单位 / 说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>Time</code></td><td>采样时间</td><td>本地时间（UTC+1 / 夏令时 UTC+2）</td></tr>
+          <tr><td><code>Tp</code></td><td>水温</td><td>°C</td></tr>
+          <tr><td><code>Cl</code> / <code>Cl_2</code></td><td>二氧化氯（两个测点）</td><td>mg/L</td></tr>
+          <tr><td><code>pH</code></td><td>pH 值</td><td>—</td></tr>
+          <tr><td><code>Redox</code></td><td>氧化还原电位</td><td>mV</td></tr>
+          <tr><td><code>Leit</code></td><td>电导率</td><td>µS/cm</td></tr>
+          <tr><td><code>Trueb</code></td><td>浊度</td><td>NTU</td></tr>
+          <tr><td><code>Fm</code> / <code>Fm_2</code></td><td>流量（两个测点）</td><td>m³/h</td></tr>
+          <tr><td><code>EVENT</code></td><td>水质事件标签</td><td>布尔；1,726 个事件分钟，共 51 段</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">数据核查：2016-08-03 11:49 → 2016-11-08 08:54；9 个传感器列各缺失 0.75%（同步出现在同一批行）；<code>EVENT</code> 为真的 1,726 行（1.24%），51 段，段长中位数 22 分钟。2016-10-30 夏令时回拨带来 60 个重复时间戳；<code>Leit</code> 等通道量化明显，滑动窗 MAD 约 97% 的时刻为 0，检测时需要给尺度设下限或用全局稳健 σ 兜底。来源：<a href="https://doi.org/10.5281/zenodo.3884398" target="_blank" rel="noopener">Moritz et al., Zenodo 3884398（CC BY 4.0）</a>。</p>
+
+    <h3 class="subtitle is-4">其他公开数据</h3>
+    <div class="table-wrap">
+      <table class="model-table">
+        <thead><tr><th>数据集</th><th>规模与时间</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td><strong>GECCO 2017</strong></td><td>244,668 行，1 分钟，2016-02-15 → 2016-08-03；同字段，传感器列缺失 23.78%</td><td>与 2018 首尾相接，做跨时段对照</td></tr>
+          <tr><td><strong>UCI Water Treatment Plant</strong></td><td>527 行 × 38 个过程变量，日尺度（1990—1991）</td><td>过程监控补充示例（无异常标签）</td></tr>
+          <tr><td><strong>Chicago Beach Water Quality</strong></td><td>49,151 行，7 个海滩，逐时（2013—2026）；<code>-100000</code> 为缺失哨兵</td><td>多测点、真实缺失与哨兵处理示例</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">所有数据集均存放在工程 <code>data/raw/</code> 下，字段字典、许可与校验和见工程内的 <code>data/raw/README.md</code> 与 <code>manifest.csv</code>；来源分别为 <a href="https://doi.org/10.5281/zenodo.3884465" target="_blank" rel="noopener">Zenodo 3884465</a>、<a href="https://archive.ics.uci.edu/dataset/106/water+treatment+plant" target="_blank" rel="noopener">UCI 106</a>、<a href="https://data.cityofchicago.org/d/qmqz-2xku" target="_blank" rel="noopener">Chicago 数据门户</a>。</p>
+  </div>
+</section>
+
+<section class="section section-soft" id="results">
+  <div class="container">
+    <h2 class="title">阶段结果</h2>
+    <p class="section-lead">受控注入实验与真实通道的初步对照；参数标定（E3）与分级验证（E4）仍在进行，数字会随实验更新。</p>
+
+    <div class="table-wrap">
+      <table class="model-table">
+        <thead><tr><th>方法</th><th>标记点数</th><th>精确率</th><th>召回率</th><th>F1</th></tr></thead>
+        <tbody>
+          <tr><td>滑动中位数 + MAD</td><td>231</td><td>0.117</td><td>0.016</td><td>0.028</td></tr>
+          <tr><td>双尺度中位数差</td><td>500</td><td>0.562</td><td>0.163</td><td>0.253</td></tr>
+          <tr><td>CUSUM</td><td>124,271</td><td>0.014</td><td>0.988</td><td>0.027</td></tr>
+          <tr><td>Isolation Forest</td><td>2,771</td><td>0.203</td><td>0.326</td><td>0.250</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">上表为 GECCO 2018 <code>Leit</code> 通道（去重后 139,506 点）逐点与 <code>EVENT</code> 列的对照。<code>EVENT</code> 是水质事件、不是传感器故障真值，因此这些数字只说明各方法与事件标签的覆盖关系，不能当作准确率。双尺度的精确率最高；MAD 只负责单点突刺；CUSUM 召回接近 1 但标记了约 89% 的点，原因是非平稳、强自相关数据下累积量长期超限，需在 E3 中按小时聚合或去季节后重新标定。</p>
+
+    <div class="fig-grid">
+      <div class="fig-card">
+        <img src="./assets/detection.png" alt="Leit 通道的检测结果图：上为原始曲线与突刺、趋势/漂移、机器学习异常三类标记，下为 Isolation Forest 异常分数">
+        <p class="fig-caption">图 1　<code>Leit</code> 通道的检测结果（上：原始曲线与三类标记；下：Isolation Forest 异常分数）。共 333 个事件段。</p>
+      </div>
+      <div class="fig-card">
+        <img src="./assets/e1.png" alt="E1 突刺幅度扫描曲线：精确率、召回率与 F1 随突刺幅度的变化">
+        <p class="fig-caption">图 2　E1 突刺幅度扫描：2σ 时 F1 约 0.03，6σ 起召回率达到 1.00、F1 约 0.8。</p>
+      </div>
+    </div>
+
+    <h3 class="subtitle is-4">受控注入：首次报警延迟（点）</h3>
+    <div class="table-wrap">
+      <table class="model-table">
+        <thead><tr><th>场景</th><th>双尺度中位数差</th><th>CUSUM</th><th>Isolation Forest</th><th>MAD</th></tr></thead>
+        <tbody>
+          <tr><td>缓慢漂移（4σ / 60 点）</td><td>13</td><td>14</td><td>53</td><td>—</td></tr>
+          <tr><td>阶跃（+3σ）</td><td>4</td><td>2</td><td>12</td><td>—</td></tr>
+          <tr><td>单点突刺（6σ）</td><td>—</td><td>—</td><td>—</td><td>召回 1.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">受控实验关闭了日周期，在平稳噪声背景上注入；MAD 的 6σ 突刺召回 1.00、精确率 0.33（纯噪声基线误报 2.31 次/千点）。以上结果用于比较方法的灵敏度与延迟，不代表真实故障检测性能。</p>
+  </div>
+</section>
+
+<section class="section" id="progress">
+  <div class="container">
+    <h2 class="title">项目进展</h2>
+    <div class="progress-grid">
+      <div class="progress-col">
+        <h3>已完成</h3>
+        <ul class="check-list">
+          <li>环境与工程骨架：Python 3.13.2 虚拟环境、依赖锁定与 VS Code 调试配置</li>
+          <li>公开数据：GECCO 2018 / 2017、UCI、Chicago 四个数据集下载、字段核查与 manifest</li>
+          <li>检测器：滑动中位数 + MAD、双尺度中位数差、CUSUM、Isolation Forest，统一事件表</li>
+          <li>实验：E1 突刺幅度扫描、E2 受控注入对照；真实 <code>Leit</code> 通道初步运行</li>
+          <li>系统：Streamlit 原型（上传 → 检测 → A/B/C/D 分级 → 导出）</li>
+          <li>文档：任务书、任务执行指南、机器学习基础、算法实现说明</li>
+        </ul>
+      </div>
+      <div class="progress-col">
+        <h3>后续安排</h3>
+        <ol class="plan-list">
+          <li><strong>E3 参数敏感性</strong>：窗口 × 阈值、CUSUM 的 k × h，并比较小时级聚合 / 去季节策略</li>
+          <li><strong>E4 分级验证</strong>：规则一致性、单调性、跨尺度一致性</li>
+          <li><strong>真实数据校准</strong>：量化导致 MAD=0 的兜底策略比较，跨通道标定</li>
+          <li><strong>论文与答辩</strong>：方法章、实验章定稿，图表与结论整理</li>
+        </ol>
+      </div>
+    </div>
+    <p class="muted small center">本页为阶段性成果展示，所有数字随实验更新；任务书与实现说明可在顶部下载。</p>
+  </div>
+</section>
+
+<section class="section section-soft" id="references">
+  <div class="container narrow">
+    <h2 class="title">参考文献</h2>
+    <ol class="ref-list">
+      <li>MORITZ S, REHBACH F, CHANDRASEKARAN S, et al. GECCO Industrial Challenge 2018 Dataset: A water quality dataset for the 'Internet of Things: Online Anomaly Detection for Drinking Water Quality' competition[DS]. Zenodo, 2018. <a href="https://doi.org/10.5281/zenodo.3884398" target="_blank" rel="noopener">doi:10.5281/zenodo.3884398</a>.</li>
+      <li>MORITZ S, FRIESE M, STORK J, et al. GECCO Industrial Challenge 2017 Dataset: A water quality dataset for the 'Monitoring of drinking-water quality' competition[DS]. Zenodo, 2017. <a href="https://doi.org/10.5281/zenodo.3884465" target="_blank" rel="noopener">doi:10.5281/zenodo.3884465</a>.</li>
+      <li>ROUSSEEUW P J, CROUX C. Alternatives to the Median Absolute Deviation[J]. <em>Journal of the American Statistical Association</em>, 1993, 88(424): 1273-1283.</li>
+      <li>PAGE E S. Continuous Inspection Schemes[J]. <em>Biometrika</em>, 1954, 41(1/2): 100-115.</li>
+      <li>LIU F T, TING K M, ZHOU Z-H. Isolation Forest[C]//Proceedings of the 8th IEEE International Conference on Data Mining (ICDM). 2008: 413-422.</li>
+      <li>LIU F T, TING K M, ZHOU Z-H. Isolation-Based Anomaly Detection[J]. <em>ACM Transactions on Knowledge Discovery from Data</em>, 2012, 6(1): 1-39.</li>
+      <li>BEJAR J, CORTES U, POCH M. Water Treatment Plant[DS]. UCI Machine Learning Repository, 1993. <a href="https://doi.org/10.24432/C5FS4C" target="_blank" rel="noopener">doi:10.24432/C5FS4C</a>.</li>
+      <li>CITY OF CHICAGO. Beach Water Quality - Automated Sensors[DS]. Chicago Data Portal. <a href="https://data.cityofchicago.org/d/qmqz-2xku" target="_blank" rel="noopener">qmqz-2xku</a>.</li>
+    </ol>
+    <p class="muted small">完整参考文献见<a href="./taskbook.docx">任务书</a>与<a href="./implementation.docx">实现说明</a>。</p>
+  </div>
+</section>
+
+<section class="section" id="bibtex">
+  <div class="container narrow">
+    <h2 class="title">BibTeX</h2>
+    <pre class="bibtex"><code>@misc{zhao2027waterqa,
+  author       = {赵健淇},
+  title        = {水质传感器数据异常检测与质量评价系统设计},
+  year         = {2027},
+  howpublished = {北京交通大学本科毕业设计（论文）},
+  note         = {指导教师：赵永祥}
+}</code></pre>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="container narrow">
+    <p>本页面参考并改写了 <a href="https://github.com/nerfies/nerfies.github.io" target="_blank" rel="noopener">Nerfies 项目主页模板</a>（<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>）。</p>
+    <p class="muted small">© 2026 赵健淇 · 北京交通大学电子信息工程学院 · 通信工程</p>
+  </div>
+</footer>
+
+</body>
+</html>
