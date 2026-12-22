@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 330" role="img" aria-label="流程示意图：传感器时序经三种检测器得到统一事件表，再做 A/B/C/D 质量分级">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3.2" orient="auto">
+      <path d="M0,0 L6,3.2 L0,6.4 z" fill="#9aa4b2"/>
+    </marker>
+    <style>
+      .t  { font-family: "Microsoft YaHei","PingFang SC","Noto Sans SC","Hiragino Sans GB",sans-serif; }
+      .h  { font-size: 20px; font-weight: 700; fill: #14171a; }
+      .s  { font-size: 14px; fill: #6b7480; }
+      .b  { font-size: 15px; fill: #14171a; }
+      .c  { font-size: 13px; fill: #6b7480; }
+      .m  { font-family: ui-monospace,Consolas,"Courier New",monospace; font-size: 11px; fill: #6b7480; }
+      .lead { font-size: 18px; fill: #6b7480; }
+    </style>
+  </defs>
+
+  <text x="600" y="34" text-anchor="middle" class="t lead">从传感器时序到可复核的数据质量结论</text>
+
+  <!-- 1. 传感器时序 -->
+  <rect x="24" y="70" width="210" height="190" rx="16" fill="#ffffff" stroke="#e6e9ee" stroke-width="1.5"/>
+  <text x="129" y="106" text-anchor="middle" class="t h">传感器时序</text>
+  <text x="129" y="138" text-anchor="middle" class="t s">1 min 采样 · 9 个通道</text>
+  <text x="129" y="160" text-anchor="middle" class="t s">GECCO 2018</text>
+  <polyline points="48,232 68,220 88,226 108,204 128,212 148,200 168,210 188,194 210,201"
+            fill="none" stroke="#1f6feb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="108" cy="204" r="4" fill="#d62728"/>
+  <circle cx="188" cy="194" r="4" fill="#d62728"/>
+  <circle cx="148" cy="200" r="4" fill="#f59f00"/>
+
+  <!-- arrow -->
+  <line x1="234" y1="165" x2="270" y2="165" stroke="#9aa4b2" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 2. 三种检测器 -->
+  <rect x="278" y="70" width="392" height="190" rx="16" fill="#ffffff" stroke="#e6e9ee" stroke-width="1.5"/>
+  <text x="474" y="104" text-anchor="middle" class="t h">三种检测器</text>
+  <rect x="294" y="120" width="360" height="34" rx="17" fill="#eaf2ff"/>
+  <text x="474" y="142" text-anchor="middle" class="t b">滑动中位数 + MAD（突刺）</text>
+  <rect x="294" y="162" width="360" height="34" rx="17" fill="#f7f8fa" stroke="#e6e9ee"/>
+  <text x="474" y="184" text-anchor="middle" class="t b">双尺度中位数差 / CUSUM（趋势/漂移）</text>
+  <rect x="294" y="204" width="360" height="34" rx="17" fill="#f7f8fa" stroke="#e6e9ee"/>
+  <text x="474" y="226" text-anchor="middle" class="t b">Isolation Forest（机器学习对照）</text>
+
+  <!-- arrow -->
+  <line x1="670" y1="165" x2="706" y2="165" stroke="#9aa4b2" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 3. 统一事件表 -->
+  <rect x="714" y="70" width="220" height="190" rx="16" fill="#ffffff" stroke="#e6e9ee" stroke-width="1.5"/>
+  <text x="824" y="106" text-anchor="middle" class="t h">统一事件表</text>
+  <text x="824" y="140" text-anchor="middle" class="t s">时间戳 · 类型</text>
+  <text x="824" y="162" text-anchor="middle" class="t s">评分 · 判据</text>
+  <text x="824" y="190" text-anchor="middle" class="t c">逐点分数 + 事件段</text>
+  <text x="824" y="220" text-anchor="middle" class="t m">timestamp, type,</text>
+  <text x="824" y="236" text-anchor="middle" class="t m">score, criterion</text>
+
+  <!-- arrow -->
+  <line x1="934" y1="165" x2="970" y2="165" stroke="#9aa4b2" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 4. 质量分级 -->
+  <rect x="978" y="70" width="198" height="190" rx="16" fill="#ffffff" stroke="#e6e9ee" stroke-width="1.5"/>
+  <text x="1077" y="106" text-anchor="middle" class="t h">质量分级</text>
+  <circle cx="1010" cy="140" r="15" fill="#e6f4ea"/>
+  <text x="1010" y="146" text-anchor="middle" class="t c" style="font-size:15px;font-weight:700;fill:#1a7f37">A</text>
+  <circle cx="1054" cy="140" r="15" fill="#eaf2ff"/>
+  <text x="1054" y="146" text-anchor="middle" class="t c" style="font-size:15px;font-weight:700;fill:#1f6feb">B</text>
+  <circle cx="1098" cy="140" r="15" fill="#fff4e5"/>
+  <text x="1098" y="146" text-anchor="middle" class="t c" style="font-size:15px;font-weight:700;fill:#9a6700">C</text>
+  <circle cx="1142" cy="140" r="15" fill="#fdecec"/>
+  <text x="1142" y="146" text-anchor="middle" class="t c" style="font-size:15px;font-weight:700;fill:#c62828">D</text>
+  <text x="1077" y="186" text-anchor="middle" class="t s">缺失率 · 异常密度</text>
+  <text x="1077" y="208" text-anchor="middle" class="t s">连续异常时长</text>
+  <text x="1077" y="238" text-anchor="middle" class="t c">Streamlit 原型</text>
+</svg>
